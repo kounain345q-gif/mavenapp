@@ -1,0 +1,27 @@
+pipeline{
+	agent any
+	stages{
+		stage('Checkout Code'){
+			steps{
+			git 'https:github.com//java-maven-app.git'
+		        }
+		}
+		stage('Build with Maven'){
+			steps{
+			'mvn clean package'
+			}
+		}
+		stage('Build Docker Image'){
+			steps{
+			sh 'docker build -t demoapp:latest .'
+			}
+		}
+		stage('Deploy to Docker Swarm'){
+			steps{
+			sh '''
+			docker service rm demoapp || true
+			docker service create --name demoapp --replicas 2 demoapp:latest
+			'''
+			}
+		}
+	
